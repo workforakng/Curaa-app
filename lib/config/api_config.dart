@@ -1,11 +1,11 @@
 class ApiConfig {
-  // Update with your actual backend URL
-  //static const String baseUrl = 'https://your-backend-url.com';
-
-  // Or for local development:
-  static const String baseUrl = 'http://localhost:3000';
-  // For Android emulator accessing localhost:
-  // static const String baseUrl = 'http://10.0.2.2:3000';
+  /// Backend base URL. Override per build without editing code, e.g.
+  /// `flutter run --dart-define=API_BASE_URL=http://10.0.2.2:3000`
+  /// (the Android emulator's address for a host machine's localhost).
+  static const String baseUrl = String.fromEnvironment(
+    'API_BASE_URL',
+    defaultValue: 'http://localhost:3000',
+  );
 
   static const Duration timeout = Duration(seconds: 30);
 

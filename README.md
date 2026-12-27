@@ -1,76 +1,77 @@
------
+# Curaa — Pet Care & Wellness App
 
-# 🐾 Curaa: The Pet Care & Wellness App
+A Flutter client for pet parents: service booking (grooming, vet visits, sitting),
+a pet profile and a product shop, backed by the team's REST API. See
+[curaa.co.in](https://curaa.co.in) for the product site.
 
-### *Engineering the Future of Pet Parenting*
+## Features in the app
 
-## 📖 Project Abstract
+- Email/password authentication with secure token storage (`flutter_secure_storage`)
+- Pet onboarding and pet profile
+- Product catalogue, product detail, cart and checkout screens
+- Orders list and order detail
+- Service list placeholder and provider-managed state (`provider`)
+- Routing with `go_router`
 
-**Curaa** is not just an app; it is a **digital sanctuary for pet parents**. We are building a unified mobile ecosystem that bridges the fragmented gap between pet owners, veterinary professionals, and premium product supply chains.
+## Status
 
-This repository hosts the **source code** for the upcoming client-side mobile application. It represents a ground-up engineering effort to digitize pet care, integrating service booking (Grooming/Vet/Sitting) with a robust e-commerce layer.
+This repository hosts the client-side Flutter application and is under active
+development. The backend API is separate; point the app at it with `API_BASE_URL`.
 
-> **⚠️ Status Note:** This project is currently **Under Active Development**. The codebase is fluid, with features being architected, refactored, and optimized daily. This is the staging ground for the next big thing in PetTech.
+## Getting started
 
-## The Vision
+```bash
+flutter pub get
+flutter run --dart-define=API_BASE_URL=http://10.0.2.2:3000   # Android emulator
+# or leave the default (http://localhost:3000) for desktop/web/iOS simulator
+```
 
-We are engineering a platform where "Pawsome Care" meets "Pixel-Perfect Performance."
+`ApiConfig.baseUrl` reads the compile-time `API_BASE_URL` value
+(`lib/config/api_config.dart`), so no code edit is needed to switch environments.
+Placeholder `assets/images/` and `assets/icons/` directories exist so the
+`pubspec.yaml` asset entries resolve on a clean checkout.
 
-  * **For Parents:** A seamless interface to manage their pet's lifecycle—from nutrition to healthcare.
-  * **For Vets & Groomers:** A streamlined dashboard to manage appointments and medical history.
-  * **For the Network:** A low-latency marketplace connecting demand with hyper-local supply.
+## Project structure
 
-## Architectural Core (Under the Hood)
+| Path | Purpose |
+|---|---|
+| `lib/config/` | API config, go_router routes, theme |
+| `lib/core/` | Storage helper, validators (`Validators`), exceptions |
+| `lib/data/models/` | User, pet, product, cart, order models |
+| `lib/data/repositories/` | Auth, pet, product, cart and order repositories |
+| `lib/data/services/api_service.dart` | Dio client with token interceptor and typed errors |
+| `lib/providers/` | `ChangeNotifier` providers |
+| `lib/presentation/screens/` | Auth, onboarding, home, products, cart, orders, profile |
+| `lib/presentation/widgets/` | Shared buttons, fields, cards, loading/error widgets |
+| `test/validators_test.dart` | Widget-test suite for the form validators |
 
-The application is being constructed on a **Service-Oriented Architecture (SOA)**, designed to handle the complexity of scheduling, payments, and real-time tracking without compromising user experience.
+## Validation and errors
 
-### 1\. The Omni-Service Engine 
+- `lib/core/utils/validators.dart` centralises form rules used by the login and
+  signup screens: email, password length, confirm-password match, name, optional
+  Indian mobile number (accepted with or without `+91` and spaces/dashes) and a
+  `normalisePhone` helper for storage.
+- `lib/core/errors/exceptions.dart` defines `AppException`, `NetworkException`
+  and `ServerException`. `ApiService` now throws those instead of generic
+  `Exception('...')` and reads error messages from JSON maps, FastAPI-style
+  `detail` fields or short plain-text bodies without crashing on unexpected shapes.
 
-We are developing a dynamic routing module that handles diverse service verticals within a single codebase:
+## Tests
 
-  * **Vet Wellness:** Logic for telemedicine integration and clinic appointment slot management.
-  * **Grooming & Spa:** A booking heuristic that matches pet size/breed with service duration and specialist availability.
-  * **Walking & Sitting:** Geolocation-based matching to find trusted caregivers in the user's vicinity.
+```bash
+flutter test test/validators_test.dart
+```
 
-### 2\. The Commerce Layer 
+If the Flutter SDK is not available, the pure-Dart validator file can be checked
+directly with the Dart VM (`dart analyze lib/core/utils/validators.dart`). The
+validator logic was verified with 30 assertions on Dart 3.14.5; the full Flutter
+widget test suite has not been run in this environment (no Flutter SDK installed).
 
-A fully integrated e-commerce stack is being woven into the app's fabric.
+## Notes
 
-  * **Inventory Synchronization:** Real-time state management for product availability (Food, Toys, Accessories).
-  * **Smart Cart Logic:** Session-persistent cart management with optimized checkout flows.
-
-### 3\. The "Pet Profile" Matrix 
-
-At the heart of the data model is the **Pet Entity**.
-
-  * We are structuring the database schemas to hold complex biological data (Breed, Age, Medical History, Allergies) which informs the recommendation engine for food and services.
-
-## Codebase Structure (Current State)
-
-The repository is organized to support rapid feature iteration while maintaining clean separation of concerns:
-
-  * **`lib/core/`**: The backbone. Contains shared utilities, theme constants (Curaa Brand Colors), and base network interceptors.
-  * **`lib/features/auth/`**: The security gate. Handling OTP verification and secure user sessions.
-  * **`lib/features/marketplace/`**: The logic driving the product listing, filtering, and cart operations.
-  * **`lib/features/services/`**: The booking engines for Grooming, Vet visits, and Training.
-  * **`lib/ui/`**: A library of reusable, pixel-perfect UI widgets designed to match the specific "Warm & Trusting" aesthetic of the Curaa brand.
-
-## Roadmap: The Next Sprint
-
-We are currently focused on stabilizing the core "Happy Path":
-
-1.  **Authentication Handshake:** Finalizing the secure login/signup flow.
-2.  **Service Discovery:** Polishing the UI for browsing services and viewing provider details.
-3.  **Cart & Checkout:** Implementing the payment gateway integration sandboxes.
-
-## Contribution & Protocol
-
-As this is a **closed-source proprietary product in development**, access is restricted to the core engineering team.
-
-  * **Branching Strategy:** We follow `feature/*` -\> `dev` -\> `main`.
-  * **Code Style:** Strict linting rules are enforced to ensure the codebase remains scalable as we approach Beta launch.
-
------
-
-*Built with ❤️ for Pets by Sourodyuti.*
-*Check out our vision at [curaa.co.in](https://curaa.co.in)*
+- `lib/data/services/api_service.dart` attaches the saved token as
+  `Authorization: Bearer <token>` on every request.
+- Errors from `ApiService` propagate as `AppException` so screens can show the
+  server's message; repositories wrap them with context (`Login failed: ...`).
+- Placeholder/empty source files that are not referenced by the app remain in the
+  tree for planned screens.

@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import 'package:go_router/go_router.dart';
 import '../../../providers/auth_provider.dart';
 import '../../../config/app_theme.dart';
+import '../../../core/utils/validators.dart';
 import '../../widgets/custom_text_field.dart';
 import '../../widgets/custom_button.dart';
 
@@ -41,9 +42,7 @@ class _SignupScreenState extends State<SignupScreen> {
       name: _nameController.text.trim(),
       email: _emailController.text.trim(),
       password: _passwordController.text,
-      phone: _phoneController.text.trim().isNotEmpty
-          ? _phoneController.text.trim()
-          : null,
+      phone: Validators.normalisePhone(_phoneController.text),
     );
 
     if (success && mounted) {
@@ -100,12 +99,7 @@ class _SignupScreenState extends State<SignupScreen> {
                   label: 'Full Name',
                   hint: 'Enter your full name',
                   prefixIcon: const Icon(Icons.person_outlined),
-                  validator: (value) {
-                    if (value == null || value.isEmpty) {
-                      return 'Please enter your name';
-                    }
-                    return null;
-                  },
+                  validator: Validators.name,
                 ),
 
                 const SizedBox(height: 16),
@@ -117,15 +111,7 @@ class _SignupScreenState extends State<SignupScreen> {
                   hint: 'Enter your email',
                   keyboardType: TextInputType.emailAddress,
                   prefixIcon: const Icon(Icons.email_outlined),
-                  validator: (value) {
-                    if (value == null || value.isEmpty) {
-                      return 'Please enter your email';
-                    }
-                    if (!RegExp(r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$').hasMatch(value)) {
-                      return 'Please enter a valid email';
-                    }
-                    return null;
-                  },
+                  validator: Validators.email,
                 ),
 
                 const SizedBox(height: 16),
@@ -137,6 +123,7 @@ class _SignupScreenState extends State<SignupScreen> {
                   hint: 'Enter your phone number',
                   keyboardType: TextInputType.phone,
                   prefixIcon: const Icon(Icons.phone_outlined),
+                  validator: Validators.phone,
                 ),
 
                 const SizedBox(height: 16),
@@ -158,15 +145,7 @@ class _SignupScreenState extends State<SignupScreen> {
                       });
                     },
                   ),
-                  validator: (value) {
-                    if (value == null || value.isEmpty) {
-                      return 'Please enter your password';
-                    }
-                    if (value.length < 6) {
-                      return 'Password must be at least 6 characters';
-                    }
-                    return null;
-                  },
+                  validator: Validators.password,
                 ),
 
                 const SizedBox(height: 16),
@@ -188,15 +167,8 @@ class _SignupScreenState extends State<SignupScreen> {
                       });
                     },
                   ),
-                  validator: (value) {
-                    if (value == null || value.isEmpty) {
-                      return 'Please confirm your password';
-                    }
-                    if (value != _passwordController.text) {
-                      return 'Passwords do not match';
-                    }
-                    return null;
-                  },
+                  validator: (value) =>
+                      Validators.confirmPassword(value, _passwordController.text),
                 ),
 
                 const SizedBox(height: 32),
